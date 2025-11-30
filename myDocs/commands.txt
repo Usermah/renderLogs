@@ -1,0 +1,105 @@
+-------------download filebeat
+curl -L -O https://artifacts.elastic.co/downloads/beats/filebeat/filebeat-8.13.2-amd64.deb
+
+
+------------install it 
+sudo dpkg -i filebeat-8.13.2-amd64.deb
+
+------------confirm it
+filebeat version
+
+------------then
+sudo chown root:root ~/render_logs/filebeat.yml
+sudo chmod go-w /home/usama/render_logs/filebeat.yml
+sudo filebeat -c ~/render_logs/filebeat.yml -e
+
+
+------------or 
+
+------------move it to:
+sudo mkdir -p /var/log/render_logs
+sudo mv ~/render_logs/fake_render_logs.log /var/log/render_logs/fake_render_logs.log
+
+
+------------then configure filebeat
+sudo nano /etc/filebeat/filebeat.yml
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /var/log/render_logs/*.log
+
+output.elasticsearch:
+  hosts: ["http://localhost:9200"]
+
+setup.kibana:
+  host: "http://localhost:5601"
+
+
+------------then 
+sudo filebeat modules enable system
+
+------------then
+------------Run this to load Kibana dashboards and Filebeat ingest pipelines:
+sudo filebeat setup --dashboards
+
+------------then
+
+
+------------STEP 6: Start Filebeat
+
+sudo systemctl start filebeat
+sudo systemctl enable filebeat
+
+
+------------then 
+------------Now Filebeat will read /var/log/render_logs/fake_render_logs.log and ship it to Elasticsearch!
+
+------------then 
+✅ STEP 7: Use Kibana
+
+    Go to http://localhost:5601
+
+    Open "Discover"
+
+    Set index pattern:
+    filebeat-*
+
+    You’ll see all your ingested logs 🎉
+--------------------------------------------------------------------------------------------------------
+
+🏢 IF YOU GET HIRED
+
+You’ll be expected to:
+
+    Collect logs from apps (on cloud or containerized environments).
+
+    Monitor metrics (CPU, memory, request latency).
+
+    Detect intrusions or performance issues.
+
+    Build dashboards for teams (developers, ops, execs).
+
+    Use ELK Stack like a central observability platform.
+
+And YES, everything you’re doing now (locally) is exactly how you’ll do it in production — just connected to cloud servers or clusters.
+
+
+
+
+
+sample of search in elasticsearch:
+
+status: 500
+status: 200 and url.path: "/login"
+level: "ERROR"
+message: "Sample log message 50"
+
+
+
+------------------------------------------------
+
+
+here is the flow:
+[test.log] → Filebeat → Logstash → Elasticsearch → Kibana (Dashboard & ML)
+
